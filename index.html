@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <meta name="theme-color" content="#1E3A8A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="İBB Gündem">
+    
+    <title>İBB Meclis Gündemi v76 (Hata Düzeltmeleri & Kararlı Sürüm)</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;500;600;700&family=Oswald:wght@300;400;500;600;700&family=Raleway:wght@300;400;500;600;700&family=PT+Sans:wght@400;700&family=Merriweather:wght@300;400;700&family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;500;600;700&family=Ubuntu:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700&family=Nunito:wght@300;400;600;700&family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React & Libraries -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://unpkg.com/docx@7.3.0/build/index.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsdiff/5.1.0/diff.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; margin: 0; padding: 0; overflow: hidden; }
+        
+        .custom-scrollbar::-webkit-scrollbar { height: 10px; width: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; border: 2px solid #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Font Classes */
+        .font-inter { font-family: 'Inter', sans-serif !important; }
+        .font-roboto { font-family: 'Roboto', sans-serif !important; }
+        .font-opensans { font-family: 'Open Sans', sans-serif !important; }
+        .font-lato { font-family: 'Lato', sans-serif !important; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif !important; }
+        .font-oswald { font-family: 'Oswald', sans-serif !important; }
+        .font-raleway { font-family: 'Raleway', sans-serif !important; }
+        .font-ptsans { font-family: 'PT Sans', sans-serif !important; }
+        .font-merriweather { font-family: 'Merriweather', serif !important; }
+        .font-playfair { font-family: 'Playfair Display', serif !important; }
+        .font-lora { font-family: 'Lora', serif !important; }
+        .font-ubuntu { font-family: 'Ubuntu', sans-serif !important; }
+        .font-poppins { font-family: 'Poppins', sans-serif !important; }
+        .font-nunito { font-family: 'Nunito', sans-serif !important; }
+        .font-rubik { font-family: 'Rubik', sans-serif !important; }
+
+        /* Dinamik Tablo Stilleri */
+        .dynamic-table { width: 100%; border-collapse: separate; border-spacing: 0; background-color: white; table-layout: fixed; transition: all 0.2s; }
+        .dynamic-table th, .dynamic-table td { 
+            vertical-align: top; overflow-wrap: break-word; word-wrap: break-word; white-space: normal; position: relative;
+            font-family: inherit; font-size: inherit; 
+        }
+        .style-classic th, .style-classic td { border: 1px solid #d1d5db; }
+        .style-modern th, .style-modern td { border-bottom: 1px solid #e2e8f0; border-right: none; border-left: none; }
+        .style-modern th { border-bottom: 2px solid #94a3b8; }
+        .style-zebra tr:nth-child(even) { background-color: #f8fafc; }
+        .style-zebra th, .style-zebra td { border: 1px solid #e2e8f0; }
+
+        .dynamic-table th { font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; text-align: left; line-height: 1.2; user-select: none; position: sticky; top: 0; z-index: 20; }
+        .resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 4px; cursor: col-resize; user-select: none; z-index: 30; }
+        .resizer:hover, .resizing { background-color: #3b82f6; }
+        .filter-input { width: 100%; padding: 4px 6px; font-size: 0.75rem; border: 1px solid #cbd5e1; border-radius: 4px; outline: none; color: #475569; background: white; font-weight: normal; font-family: inherit; }
+        .filter-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
+        .filter-menu { position: absolute; background: white; border: 1px solid #e2e8f0; border-radius: 6px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); padding: 8px; z-index: 100; min-width: 200px; max-height: 300px; overflow-y: auto; top: 100%; left: 0; font-weight: normal; text-transform: none; font-family: inherit; }
+        
+        .cell-content { width: 100%; height: 100%; min-height: 1.2em; outline: none !important; border: none !important; background: transparent !important; padding: 0; margin: 0; display: block; cursor: text; line-height: 1.5; font-family: inherit; font-size: inherit; }
+        .cell-content:focus { background-color: #f0f9ff !important; }
+        
+        .corporate-header { background: linear-gradient(to right, #1e3a8a, #1d4ed8); }
+        .header-btn { background-color: rgba(0,0,0,0.2); color: #ffffff; transition: all 0.2s; border: 1px solid rgba(255,255,255,0.3); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 600; height: 50px; min-width: 54px; padding: 0 8px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+        .header-btn:hover { background-color: rgba(0,0,0,0.35); transform: translateY(-1px); border-color: rgba(255,255,255,0.5); }
+        .header-btn i { margin-bottom: 2px; width: 20px; height: 20px; stroke-width: 2.5px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.3)); }
+        .header-btn.active { background-color: rgba(255,255,255,0.3); border-color: white; color: white; }
+        
+        .landing-page { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; z-index: 9999; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity 0.5s ease-in-out, visibility 0.5s; }
+        .landing-overlay { background: rgba(0, 0, 0, 0.45); position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(2px); }
+        .landing-content { position: relative; z-index: 10; text-align: center; color: white; animation: fadeIn 1.2s ease-out; }
+        .landing-title { font-size: 3.5rem; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 1rem; text-shadow: 0 0 20px rgba(59,130,246,0.8), 0 4px 12px rgba(0,0,0,0.5); }
+        .landing-btn { background: white; color: #1e3a8a; padding: 16px 48px; border-radius: 50px; font-weight: 700; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); transition: transform 0.2s; }
+        .landing-btn:hover { transform: scale(1.05); }
+        .fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        /* Floating Toolbar */
+        .floating-toolbar { position: fixed; background: #1e293b; color: white; border-radius: 6px; padding: 4px; display: flex; gap: 4px; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.2); animation: popIn 0.1s ease-out; }
+        .toolbar-btn { padding: 4px; border-radius: 4px; cursor: pointer; hover: bg-white/10; }
+        .toolbar-btn:hover { background-color: rgba(255,255,255,0.2); }
+        /* Diff Styling */
+        .diff-added { background-color: #dcfce7 !important; color: #14532d; }
+        .diff-removed { background-color: #fee2e2 !important; color: #7f1d1d; text-decoration: line-through; opacity: 0.8; }
+        .diff-changed { background-color: #fef9c3 !important; }
+        .word-add { background-color: #86efac; font-weight: bold; padding: 0 2px; border-radius: 2px; }
+        .word-del { background-color: #fca5a5; text-decoration: line-through; opacity: 0.7; padding: 0 2px; border-radius: 2px; }
+        
+        /* Dropdown Menu */
+        .view-menu-dropdown { position: absolute; top: 100%; right: 0; margin-top: 8px; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); width: 280px; padding: 12px; z-index: 100; max-height: 80vh; overflow-y: auto; }
+        .is-fullscreen { position: fixed !important; top: 0; left: 0; right: 0; bottom: 0; z-index: 100; margin: 0 !important; border-radius: 0 !important; height: 100vh !important; width: 100vw !important; background-color: #f8fafc; padding: 1rem; display: flex; flex-direction: column; }
+        .is-fullscreen .card-content { flex: 1; overflow: auto; padding: 1rem; }
+        .is-fullscreen .stat-header { padding: 1.5rem; }
+        .is-fullscreen .stat-title { font-size: 1.25rem; }
+
+        @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+            body { background: white; padding: 0; margin: 0; font-size: 9pt; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .dynamic-table th { background: #eee !important; color: black !important; border: 1px solid #000; }
+            .dynamic-table td { border: 1px solid #000; }
+            .landing-page { display: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <div id="root" class="h-full flex flex-col"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo, useLayoutEffect } = React;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // --- THEMES & CONFIG ---
+        const THEMES = {
+            blue: { name: "Kurumsal Mavi", from: "#1e3a8a", to: "#1d4ed8", thBg: "#f1f5f9", thText: "#1e3a8a", border: "#94a3b8", sidebarTitle: "#1e3a8a" },
+            green: { name: "Zümrüt Yeşili", from: "#064e3b", to: "#059669", thBg: "#f0fdf4", thText: "#064e3b", border: "#6ee7b7", sidebarTitle: "#064e3b" },
+            red: { name: "Yakut Kırmızısı", from: "#7f1d1d", to: "#dc2626", thBg: "#fef2f2", thText: "#7f1d1d", border: "#fca5a5", sidebarTitle: "#7f1d1d" },
+            orange: { name: "Gün Batımı", from: "#7c2d12", to: "#ea580c", thBg: "#fff7ed", thText: "#7c2d12", border: "#fdba74", sidebarTitle: "#7c2d12" },
+            purple: { name: "Asil Mor", from: "#4c1d95", to: "#7c3aed", thBg: "#f5f3ff", thText: "#4c1d95", border: "#c4b5fd", sidebarTitle: "#4c1d95" },
+            gray: { name: "Minimal Gri", from: "#111827", to: "#4b5563", thBg: "#f8fafc", thText: "#111827", border: "#94a3b8", sidebarTitle: "#111827" },
+            teal: { name: "Turkuaz", from: "#134e4a", to: "#14b8a6", thBg: "#f0fdfa", thText: "#134e4a", border: "#5eead4", sidebarTitle: "#134e4a" },
+            neonPink: { name: "Neon Pembe", from: "#be185d", to: "#ec4899", thBg: "#fdf2f8", thText: "#be185d", border: "#f9a8d4", sidebarTitle: "#be185d" },
+            electricBlue: { name: "Elektrik Mavi", from: "#2563eb", to: "#3b82f6", thBg: "#eff6ff", thText: "#1d4ed8", border: "#60a5fa", sidebarTitle: "#1d4ed8" },
+            lime: { name: "Limon Yeşili", from: "#4d7c0f", to: "#84cc16", thBg: "#f7fee7", thText: "#3f6212", border: "#a3e635", sidebarTitle: "#3f6212" },
+            amber: { name: "Bal Sarısı", from: "#b45309", to: "#f59e0b", thBg: "#fffbeb", thText: "#92400e", border: "#fcd34d", sidebarTitle: "#92400e" },
+            dark: { name: "Gece Siyah", from: "#000000", to: "#1f2937", thBg: "#f3f4f6", thText: "#000000", border: "#6b7280", sidebarTitle: "#000000" }
+        };
+
+        const FONT_OPTIONS = [
+            { name: "Inter (Modern)", class: "font-inter" }, { name: "Roboto (Resmi)", class: "font-roboto" }, { name: "Open Sans (Okunaklı)", class: "font-opensans" },
+            { name: "Lato (Yuvarlak)", class: "font-lato" }, { name: "Montserrat (Geometrik)", class: "font-montserrat" }, { name: "Oswald (Dik)", class: "font-oswald" },
+            { name: "Raleway (İnce)", class: "font-raleway" }, { name: "PT Sans (Haber)", class: "font-ptsans" }, { name: "Merriweather (Tırnaklı)", class: "font-merriweather" },
+            { name: "Playfair (Başlık)", class: "font-playfair" }, { name: "Lora (Zarif)", class: "font-lora" }, { name: "Ubuntu (Teknik)", class: "font-ubuntu" },
+            { name: "Poppins (Modern Yuvarlak)", class: "font-poppins" }, { name: "Nunito (Yumuşak)", class: "font-nunito" }, { name: "Rubik (Karemsi)", class: "font-rubik" }
+        ];
+
+        const DISTRICTIONS = ["Adalar", "Arnavutköy", "Ataşehir", "Avcılar", "Bağcılar", "Bahçelievler", "Bakırköy", "Başakşehir", "Bayrampaşa", "Beşiktaş", "Beykoz", "Beylikdüzü", "Beyoğlu", "Büyükçekmece", "Çatalca", "Çekmeköy", "Esenler", "Esenyurt", "Eyüpsultan", "Fatih", "Gaziosmanpaşa", "Güngören", "Kadıköy", "Kağıthane", "Kartal", "Küçükçekmece", "Maltepe", "Pendik", "Sancaktepe", "Sarıyer", "Silivri", "Sultanbeyli", "Sultangazi", "Şile", "Şişli", "Tuzla", "Ümraniye", "Üsküdar", "Zeytinburnu"];
+
+        const detectDistrict = (text) => {
+            if (!text) return "Genel";
+            const lowerText = text.toLocaleLowerCase('tr');
+            for (let d of DISTRICTIONS) { if (lowerText.includes(d.toLocaleLowerCase('tr'))) return d; }
+            return "Genel";
+        };
+
+        const deriveSubject = (text) => {
+            if (!text) return "";
+            let clean = text.replace(/^\d+[\.\-\)]\s*/, '').replace(/\(.*\)/g, '').trim(); 
+            const lower = clean.toLocaleLowerCase('tr');
+            const has = (w) => lower.includes(w);
+
+            if (has("üye seçimi")) return "Üye Seçimi";
+            if (has("başkanvekili seçimi")) return "Başkanvekili Seçimi";
+            if (has("encümen seçimi")) return "Encümen Seçimi";
+            if (has("1/5000") && (has("tadilat") || has("değişiklik") || has("itiraz"))) return "1/5000 NİP Tadilatı";
+            if (has("1/1000") && (has("tadilat") || has("değişiklik") || has("itiraz"))) return "1/1000 UİP Tadilatı";
+            if (has("1/5000")) return "1/5000 Nazım İmar Planı";
+            if (has("1/1000")) return "1/1000 Uygulama İmar Planı";
+            if (has("plan notu")) return "Plan Notu Değişikliği";
+            if (has("satış") || has("satılması")) return "Taşınmaz Satışı";
+            if (has("tahsis")) return "Tahsis İşlemi";
+            if (has("trampa") || has("takas")) return "Trampa (Takas)";
+            if (has("ecrimisil")) return "Ecrimisil Belirlenmesi";
+            if (has("hazine") && has("devri")) return "Hazineye Devir İşlemi";
+            if (has("kullanım hakkı")) return "Kullanım Hakkı Verilmesi";
+            if (has("yol aksı") || has("yol güzergahı")) { if (has("iptal")) return "Yol Aksı İptali"; return "Yol Aksı Düzenlemesi"; }
+            if (has("isim") && has("değişikliği")) return "İsim Değişikliği";
+            if (has("isimlendirme") || has("ad verilmesi")) return "İsimlendirme";
+            if (has("bütçe")) return "Bütçe Kararı";
+            if (has("kadro")) return "Kadro Değişikliği";
+            if (has("yönetmelik")) return "Yönetmelik Revizyonu";
+            if (has("protokol")) return "Protokol Yetkisi";
+            if (has("borçlanma")) return "Borçlanma Talebi";
+            
+            let processed = lower.replace(/hakkında\.?$/i, '').replace(/ilişkin\.?$/i, '').replace(/dair\.?$/i, '').replace(/teklifi\.?$/i, '').trim();
+            const words = processed.split(/\s+/);
+            if (words.length >= 2) {
+                const limit = words.length > 3 ? 3 : words.length;
+                return words.slice(-limit).map(w => w.charAt(0).toLocaleUpperCase('tr') + w.slice(1)).join(' ');
+            }
+            return "Genel Karar";
+        };
+
+        const Toast = ({ message, type, onClose }) => {
+            useEffect(() => { const timer = setTimeout(onClose, 3000); return () => clearTimeout(timer); }, [onClose]);
+            return (
+                <div className={`fixed bottom-5 right-5 ${type === 'error' ? 'bg-red-600' : 'bg-emerald-600'} text-white px-4 py-3 rounded-lg shadow-xl flex items-center gap-3 z-[200] no-print animate-bounce-in`}>
+                    <span className="font-semibold text-sm">{message}</span>
+                </div>
+            );
+        };
+
+        const FloatingEditor = () => {
+            const [position, setPosition] = useState(null);
+            useEffect(() => {
+                const handleSelection = () => {
+                    const selection = window.getSelection();
+                    if (!selection.rangeCount || selection.isCollapsed) { setPosition(null); return; }
+                    const anchorNode = selection.anchorNode;
+                    const element = anchorNode.nodeType === 3 ? anchorNode.parentElement : anchorNode;
+                    if (!element.closest('.dynamic-table')) { setPosition(null); return; }
+                    const range = selection.getRangeAt(0);
+                    const rect = range.getBoundingClientRect();
+                    setPosition({ top: rect.top - 40, left: rect.left });
+                };
+                document.addEventListener('selectionchange', handleSelection);
+                return () => document.removeEventListener('selectionchange', handleSelection);
+            }, []);
+            const execCmd = (cmd, val = null) => { document.execCommand(cmd, false, val); };
+            if (!position) return null;
+            return (
+                <div className="floating-toolbar" style={{ top: position.top, left: position.left }}>
+                    <button className="toolbar-btn text-white" onMouseDown={(e) => { e.preventDefault(); execCmd('bold'); }} title="Kalın"><i data-lucide="bold" className="w-4 h-4"></i></button>
+                    <button className="toolbar-btn text-white" onMouseDown={(e) => { e.preventDefault(); execCmd('italic'); }} title="İtalik"><i data-lucide="italic" className="w-4 h-4"></i></button>
+                    <button className="toolbar-btn text-white" onMouseDown={(e) => { e.preventDefault(); execCmd('underline'); }} title="Altı Çizili"><i data-lucide="underline" className="w-4 h-4"></i></button>
+                    <button className="toolbar-btn text-red-400" onMouseDown={(e) => { e.preventDefault(); execCmd('foreColor', 'red'); }} title="Kırmızı"><i data-lucide="droplet" className="w-4 h-4"></i></button>
+                    <button className="toolbar-btn text-blue-400" onMouseDown={(e) => { e.preventDefault(); execCmd('foreColor', 'blue'); }} title="Mavi"><i data-lucide="droplet" className="w-4 h-4"></i></button>
+                </div>
+            );
+        };
+
+        const SmartMapButton = ({ item, showToast }) => {
+            const regex = /(?:ada)\s*[:\s]*(\d+)[^0-9]*(?:parsel)\s*[:\s]*(\d+)/i; 
+            const simpleRegex = /(\d+)\s*ada\s*[,/]?\s*(\d+)\s*(?:-\s*\d+\s*)?parsel/i;
+            let match = item.proposal ? (item.proposal.match(regex) || item.proposal.match(simpleRegex)) : null;
+            if (!match) return null;
+            const ada = match[1]; const parsel = match[2];
+            const mahalle = (item.proposal.match(/([a-zA-ZğüşıöçĞÜŞİÖÇ]+)\s+mahallesi/i) || [])[1] || "";
+            const openGoogle = () => window.open(`https://www.google.com/maps/search/${encodeURIComponent(`${item.district} ${mahalle} ${ada} Ada ${parsel} Parsel`)}`, '_blank');
+            const openTKGM = () => { navigator.clipboard.writeText(`${item.district} ${mahalle} ${ada}/${parsel}`); window.open('https://parselsorgu.tkgm.gov.tr/', '_blank'); if(showToast) showToast("TKGM için bilgiler kopyalandı..."); };
+            return (
+                <div className="flex gap-1 mt-1.5 no-print">
+                    <button onClick={openGoogle} className="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded text-[10px] hover:bg-blue-100 flex items-center gap-1 font-medium transition-colors"><i data-lucide="map-pin" className="w-3 h-3"></i> Harita</button>
+                    <button onClick={openTKGM} className="px-2 py-0.5 bg-green-50 text-green-700 border border-green-200 rounded text-[10px] hover:bg-green-100 flex items-center gap-1 font-medium transition-colors"><i data-lucide="globe" className="w-3 h-3"></i> TKGM</button>
+                </div>
+            );
+        };
+
+        const RowActions = ({ item, onUpdate }) => {
+            const handleNote = () => {
+                const note = prompt("Not Ekle / Düzenle:", item.description || "");
+                if (note !== null) {
+                    onUpdate('description', note);
+                }
+            };
+            return (
+                <div className="flex gap-1 mt-1.5 no-print">
+                    <button onClick={handleNote} className="px-2 py-0.5 bg-gray-100 text-gray-600 border border-gray-200 rounded text-[10px] hover:bg-gray-200 flex items-center gap-1 font-medium transition-colors">
+                        <i data-lucide="sticky-note" className="w-3 h-3"></i> Not Ekle
+                    </button>
+                </div>
+            );
+        };
+
+        const StatCard = ({ title, icon, children, className="", headerClass="", isExpanded, onToggleExpand, onCopy, theme }) => (
+            <div className={`bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col ${className} ${isExpanded ? 'h-full shadow-none border-0' : 'overflow-hidden transition-all duration-300'}`}>
+                <div 
+                    className={`flex items-center justify-between px-4 py-3 border-b border-gray-100 ${headerClass} stat-header rounded-t-xl ${isExpanded ? 'rounded-none' : ''}`}
+                    style={{ background: `linear-gradient(to right, ${theme.from}, ${theme.to})` }}
+                >
+                    <div className="flex items-center gap-2 text-white"><div className="opacity-90">{icon}</div><h3 className="font-bold text-sm stat-title">{title}</h3></div>
+                    <div className="flex items-center gap-1">
+                        {onCopy && <button onClick={(e) => { e.stopPropagation(); onCopy(); }} className="text-white/80 hover:text-white hover:bg-white/20 p-1.5 rounded-md transition-colors"><i data-lucide="copy" className="w-4 h-4"></i></button>}
+                        {onToggleExpand && <button onClick={onToggleExpand} className="text-white/80 hover:text-white hover:bg-white/20 p-1.5 rounded-md transition-colors"><i data-lucide={isExpanded ? "minimize-2" : "maximize-2"} className="w-4 h-4"></i></button>}
+                    </div>
+                </div>
+                <div className={`flex-1 overflow-y-auto custom-scrollbar min-h-0 p-3 ${isExpanded ? 'card-content' : ''}`}>{children}</div>
+            </div>
+        );
+
+        const DashboardSidebar = ({ items, isExpanded, showToast, theme }) => {
+            const [expandedCard, setExpandedCard] = useState(null);
+            
+            const toggleExpandCard = (card) => {
+                setExpandedCard(expandedCard === card ? null : card);
+            };
+
+            const stats = useMemo(() => {
+                const instMap = {}; const subjMap = {};
+                items.forEach(i => {
+                    const p = i.proposer || "Diğer"; instMap[p] = (instMap[p] || 0) + 1;
+                    const s = i.category || "Diğer"; subjMap[s] = (subjMap[s] || 0) + 1;
+                });
+                return {
+                    inst: Object.entries(instMap).sort((a,b)=>b[1]-a[1]),
+                    subj: Object.entries(subjMap).sort((a,b)=>b[1]-a[1]),
+                    maxInst: Object.values(instMap).reduce((a,b) => Math.max(a,b), 0),
+                    maxSubj: Object.values(subjMap).reduce((a,b) => Math.max(a,b), 0),
+                    totalCount: items.length
+                };
+            }, [items]);
+            if (!items.length) return null;
+            const handleCopy = (data, title) => {
+                const text = `${title}\n` + data.map(([k, v]) => `${k}: ${v}`).join('\n');
+                navigator.clipboard.writeText(text);
+                if(showToast) showToast(`${title} listesi panoya kopyalandı.`);
+            };
+            return (
+                <div className={isExpanded ? "flex flex-col h-full gap-6 p-4" : "flex flex-col gap-4 h-full p-2"}>
+                    <div className={`rounded-xl p-4 text-white shadow-sm shrink-0 border border-white/20 ${isExpanded ? 'text-center' : ''}`} style={{ background: `linear-gradient(to bottom right, ${theme.from}, ${theme.to})` }}>
+                        <div className="text-xs font-semibold opacity-70 mb-1 uppercase tracking-wide">Görüntülenen</div>
+                        <div className={`${isExpanded ? 'text-5xl' : 'text-3xl'} font-extrabold`}>{items.length}</div>
+                        <div className="text-xs font-medium opacity-80">Gündem Maddesi</div>
+                    </div>
+                    <div className={isExpanded ? "flex flex-row gap-6 flex-1 min-h-0" : "flex flex-col gap-4 flex-1 min-h-0"}>
+                        <StatCard 
+                            title="Teklif Verenler" 
+                            icon={<i data-lucide="building-2" className="w-4 h-4"></i>} 
+                            className="flex-1" 
+                            headerClass="bg-gradient-to-r from-blue-600 to-blue-500" 
+                            theme={theme}
+                            isExpanded={expandedCard === 'proposers'}
+                            onToggleExpand={() => toggleExpandCard('proposers')}
+                            onCopy={() => handleCopy(stats.inst, "Teklif Verenler")}
+                        >
+                            <div className="space-y-3 pr-1">
+                                {stats.inst.map(([name, count], i) => (
+                                    <div key={i} className="group text-xs"><div className="flex justify-between mb-1 items-end"><span className="text-gray-700 font-semibold truncate w-3/4" title={name}>{name}</span><div className="flex items-baseline gap-1"><span className="font-bold text-gray-900">{count}</span><span className="text-[10px] text-gray-400 font-normal">(%{Math.round((count/stats.totalCount)*100)})</span></div></div><div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden"><div className={`h-1.5 rounded-full transition-all duration-500`} style={{ width: `${(count / stats.maxInst) * 100}%`, background: theme.from }}></div></div></div>
+                                ))}
+                            </div>
+                        </StatCard>
+                        <StatCard 
+                            title="Konu Dağılımı" 
+                            icon={<i data-lucide="pie-chart" className="w-4 h-4"></i>} 
+                            className="flex-1" 
+                            headerClass="bg-gradient-to-r from-orange-500 to-amber-500" 
+                            theme={theme}
+                            isExpanded={expandedCard === 'topics'}
+                            onToggleExpand={() => toggleExpandCard('topics')}
+                            onCopy={() => handleCopy(stats.subj, "Konu Dağılımı")}
+                        >
+                            <div className="space-y-2 pr-1">
+                                {stats.subj.map(([key, count], i) => (
+                                    <div key={i} className="flex flex-col gap-1 text-xs p-1.5 hover:bg-gray-50 rounded border border-transparent hover:border-gray-100 transition-colors"><div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className={`w-2 h-2 rounded-full shrink-0`} style={{ background: theme.from }}></span><span className="text-gray-700 font-semibold">{key}</span></div><div className="flex items-baseline gap-1"><span className="font-bold text-gray-800">{count}</span><span className="text-[10px] text-gray-400 font-normal">(%{Math.round((count/stats.totalCount)*100)})</span></div></div><div className="w-full bg-gray-100 rounded-full h-1 overflow-hidden mt-0.5"><div className={`h-1 rounded-full transition-all duration-500`} style={{ width: `${(count / stats.maxSubj) * 100}%`, background: theme.from }}></div></div></div>
+                                ))}
+                            </div>
+                        </StatCard>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- COMPARISON HELPER ---
+        const SummaryTable = ({ title, data, headers }) => {
+            if(!data || data.length === 0) return null;
+            return (
+                <div className="mb-6">
+                    <h3 className="font-bold text-gray-700 mb-2 border-b pb-1">{title}</h3>
+                    <div className="overflow-x-auto border rounded-lg">
+                        <table className="w-full text-sm text-left">
+                            <thead className="bg-gray-50 text-gray-700">
+                                <tr>
+                                    {headers.map((h, i) => <th key={i} className="p-2 border-b">{h}</th>)}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.map((row, i) => (
+                                    <tr key={i} className="border-b last:border-0 hover:bg-gray-50">
+                                        {Object.values(row).map((val, j) => <td key={j} className="p-2 border-r last:border-0">{val}</td>)}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [showLanding, setShowLanding] = useState(true);
+            const [items, setItems] = useState([]);
+            const [meetingDate, setMeetingDate] = useState("");
+            const [sessionNo, setSessionNo] = useState("1");
+            const [loading, setLoading] = useState(false);
+            const [toast, setToast] = useState(null);
+            const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+            const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
+            const [tableExpanded, setTableExpanded] = useState(false);
+            const [sidebarExpanded, setSidebarExpanded] = useState(false);
+            const [isViewMenuOpen, setIsViewMenuOpen] = useState(false);
+            const [savedSessions, setSavedSessions] = useState([]);
+            const [expandedStatCard, setExpandedStatCard] = useState(null);
+            const [isDiffMode, setIsDiffMode] = useState(false);
+            
+            const [theme, setTheme] = useState("blue");
+            const [fontSize, setFontSize] = useState("text-xs"); 
+            const [fontFamily, setFontFamily] = useState("font-inter");
+            const [tableStyle, setTableStyle] = useState("classic"); 
+            
+            const [isFilterMode, setIsFilterMode] = useState(false);
+            const [activeFilters, setActiveFilters] = useState({});
+            const [filterMenu, setFilterMenu] = useState(null);
+            
+            const [colWidths, setColWidths] = useState({ no: 50, fileNo: 80, sessionNo: 60, date: 90, district: 100, category: 180, proposal: 400, proposer: 180, description: 150 });
+
+            const fileInputRef = useRef(null);
+            const fileInputRefRef = useRef(null); 
+            const fileInputRefTarget = useRef(null); 
+            const resizingRef = useRef(null);
+            const filterMenuRef = useRef(null);
+            const viewMenuRef = useRef(null);
+
+            // Diff State
+            const [diffFiles, setDiffFiles] = useState({ ref: null, target: null });
+            const [diffItems, setDiffItems] = useState([]);
+            const [diffStats, setDiffStats] = useState(null);
+
+            useEffect(() => { if (typeof lucide !== 'undefined') lucide.createIcons(); }, [items, loading, toast, isSidebarOpen, isLeftSidebarOpen, tableExpanded, sidebarExpanded, isFilterMode, theme, isViewMenuOpen, isDiffMode, diffItems]);
+            useEffect(() => { const saved = localStorage.getItem('ibb_meclis_saved_sessions'); if (saved) setSavedSessions(JSON.parse(saved)); }, []);
+
+            window.toggleExpandStat = (card) => setExpandedStatCard(expandedStatCard === card ? null : card);
+
+            useEffect(() => {
+                const handleClickOutside = (event) => {
+                    if (filterMenuRef.current && !filterMenuRef.current.contains(event.target)) setFilterMenu(null);
+                    if (viewMenuRef.current && !viewMenuRef.current.contains(event.target) && !event.target.closest('#view-menu-btn')) setIsViewMenuOpen(false);
+                };
+                document.addEventListener("mousedown", handleClickOutside);
+                return () => document.removeEventListener("mousedown", handleClickOutside);
+            }, [filterMenu, isViewMenuOpen]);
+
+            const showToast = (msg, type = 'success') => setToast({ message: msg, type });
+            const currentTheme = THEMES[theme] || THEMES.blue;
+
+            // Session Management
+            const handleSaveSession = () => {
+                if (items.length === 0) return;
+                const newSession = {
+                    id: Date.now() + Math.random().toString(), // Unique ID
+                    name: `${meetingDate} (${items.length} Madde)`,
+                    date: new Date().toLocaleString(),
+                    data: items,
+                    meta: { meetingDate, sessionNo }
+                };
+                const updatedSessions = [newSession, ...savedSessions];
+                setSavedSessions(updatedSessions);
+                localStorage.setItem('ibb_meclis_saved_sessions', JSON.stringify(updatedSessions));
+                showToast("Yeni kayıt oluşturuldu.");
+            };
+
+            const handleLoadSession = (id) => {
+                const session = savedSessions.find(s => s.id === id);
+                if(session && confirm("Mevcut veriler silinip kayıt yüklenecek. Onaylıyor musunuz?")) {
+                    setItems(session.data);
+                    setMeetingDate(session.meta.meetingDate);
+                    setSessionNo(session.meta.sessionNo);
+                    setIsLeftSidebarOpen(false);
+                    showToast("Kayıt yüklendi.");
+                }
+            };
+
+            const handleDeleteSession = (id) => {
+                if(confirm("Bu kaydı silmek istediğinize emin misiniz?")) {
+                    const updated = savedSessions.filter(s => s.id !== id);
+                    setSavedSessions(updated);
+                    localStorage.setItem('ibb_meclis_saved_sessions', JSON.stringify(updated));
+                    showToast("Kayıt silindi.", 'error');
+                }
+            };
+            
+            const handleShareSession = (id) => {
+                const session = savedSessions.find(s => s.id === id);
+                if(session) {
+                    const text = JSON.stringify(session.data, null, 2);
+                    navigator.clipboard.writeText(text);
+                    showToast("Veriler panoya kopyalandı.");
+                }
+            };
+
+            // Filter Logic
+            const toggleFilterMenu = (colKey) => { if (filterMenu && filterMenu.colKey === colKey) setFilterMenu(null); else setFilterMenu({ colKey }); };
+            const toggleFilterValue = (colKey, value) => {
+                const current = activeFilters[colKey] || [];
+                const newFilters = current.includes(value) ? current.filter(v => v !== value) : [...current, value];
+                const newActive = { ...activeFilters, [colKey]: newFilters };
+                if (newFilters.length === 0) delete newActive[colKey];
+                setActiveFilters(newActive);
+            };
+            const clearColumnFilter = (colKey) => { const newActive = { ...activeFilters }; delete newActive[colKey]; setActiveFilters(newActive); };
+            const getUniqueValues = (colKey) => [...new Set(items.map(i => i[colKey] || ""))].sort();
+            const filteredItems = useMemo(() => {
+                if (Object.keys(activeFilters).length === 0) return items;
+                return items.filter(item => Object.entries(activeFilters).every(([key, values]) => values.length === 0 || values.includes(item[key] || "")));
+            }, [items, activeFilters]);
+
+            // Resize Logic
+            const handleResizeStart = (e, colKey) => { e.preventDefault(); resizingRef.current = { colKey, startX: e.clientX, startWidth: colWidths[colKey] }; document.addEventListener('mousemove', handleResizeMove); document.addEventListener('mouseup', handleResizeEnd); };
+            const handleResizeMove = (e) => { if (!resizingRef.current) return; const { colKey, startX, startWidth } = resizingRef.current; setColWidths(prev => ({ ...prev, [colKey]: Math.max(40, startWidth + (e.clientX - startX)) })); };
+            const handleResizeEnd = () => { resizingRef.current = null; document.removeEventListener('mousemove', handleResizeMove); document.removeEventListener('mouseup', handleResizeEnd); };
+
+            // --- DIFF TOOL LOGIC ---
+            const handleDiffFileSelect = (type, file) => {
+                setDiffFiles(prev => ({ ...prev, [type]: file }));
+            };
+            
+            const calculateStats = (items) => {
+                const proposers = {};
+                const topics = {};
+                
+                items.forEach(i => {
+                    proposers[i.proposer] = (proposers[i.proposer] || 0) + 1;
+                    topics[i.category] = (topics[i.category] || 0) + 1;
+                });
+                
+                return {
+                    count: items.length,
+                    proposers: Object.entries(proposers).sort((a,b)=>b[1]-a[1]).slice(0, 5),
+                    topics: Object.entries(topics).sort((a,b)=>b[1]-a[1]).slice(0, 5)
+                };
+            };
+
+            const runComparison = async () => {
+                if (!diffFiles.ref || !diffFiles.target) { showToast("Lütfen iki dosyayı da seçin.", 'error'); return; }
+                setLoading(true);
+                
+                try {
+                    const parseFile = async (file) => {
+                        const buffer = await file.arrayBuffer();
+                        const pdf = await pdfjsLib.getDocument(buffer).promise;
+                        let text = "";
+                        for(let i=1; i<=pdf.numPages; i++) {
+                            const page = await pdf.getPage(i);
+                            const content = await page.getTextContent();
+                            const sortedItems = content.items.sort((a, b) => b.transform[5] - a.transform[5]);
+                            for (let item of sortedItems) text += item.str + " ";
+                            text += "\n";
+                        }
+                        const itemStartRegex = /(?:^|\s)(\d+)\.\s+/g;
+                        let match, rawItems = [];
+                        while ((match = itemStartRegex.exec(text)) !== null) {
+                            if(parseInt(match[1]) < 2000) rawItems.push({ num: parseInt(match[1]), index: match.index });
+                        }
+                        
+                        const items = [];
+                        let expectedNum = 1;
+                         for (let i = 0; i < rawItems.length; i++) {
+                            const current = rawItems[i];
+                            if (current.num < expectedNum && current.num !== 1) continue; 
+                            if (current.num > expectedNum + 5) continue; 
+                            const next = rawItems[i+1];
+                            let rawContent = next ? text.substring(current.index, next.index) : text.substring(current.index);
+                            
+                            rawContent = rawContent.replace(/Sayfa\s*\d+/gi, "").replace(/--- PAGE \d+ ---/gi, "").replace(/^\d+[\.\-\)]\s*/, "").trim();
+                            if (rawContent.length < 5) continue;
+
+                            const fileMatch = rawContent.match(/\(\s*(\d{4})\s*\/\s*(\d+)\s*\)/);
+                            const fileNo = fileMatch ? `${fileMatch[1]}/${fileMatch[2]}` : "";
+                            let proposal = fileMatch ? rawContent.replace(fileMatch[0], "") : rawContent;
+                            
+                            const split = proposal.split(/teklifi\.?/i);
+                            let proposer = "Belirtilmemiş";
+                            if(split.length > 1) {
+                                proposer = split[split.length-2].split('.').pop().trim();
+                                proposal = split.slice(0, -2).join('teklifi').trim();
+                            }
+                            
+                            // Re-use logic
+                            const district = detectDistrict(`${proposal} ${proposer}`);
+                            const category = deriveSubject(proposal);
+
+                            items.push({ no: current.num.toString(), proposal, proposer, fileNo, district, category });
+                            expectedNum = current.num + 1;
+                        }
+                        return { items, date: "Otomatik Tarih", name: file.name };
+                    };
+
+                    const refData = await parseFile(diffFiles.ref);
+                    const targetData = await parseFile(diffFiles.target);
+                    const refItems = refData.items;
+                    const targetItems = targetData.items;
+
+                    setDiffStats({
+                        ref: { ...calculateStats(refItems), date: refData.date, name: diffFiles.ref.name },
+                        target: { ...calculateStats(targetItems), date: targetData.date, name: diffFiles.target.name }
+                    });
+
+                    const diffResults = [];
+                    const allNos = new Set([...refItems.map(i => i.no), ...targetItems.map(i => i.no)]);
+                    
+                    Array.from(allNos).sort((a,b) => parseInt(a)-parseInt(b)).forEach(no => {
+                        const ref = refItems.find(i => i.no === no);
+                        const target = targetItems.find(i => i.no === no);
+                        
+                        if (!ref && target) {
+                            diffResults.push({ no, status: 'added', proposal: target.proposal, oldVal: '-', newVal: target.proposal, district: detectDistrict(`${target.proposal} ${target.proposer}`), category: deriveSubject(target.proposal), proposer: target.proposer, fileNo: target.fileNo });
+                        } else if (ref && !target) {
+                            diffResults.push({ no, status: 'removed', proposal: ref.proposal, oldVal: ref.proposal, newVal: '-', district: detectDistrict(`${ref.proposal} ${ref.proposer}`), category: deriveSubject(ref.proposal), proposer: ref.proposer, fileNo: ref.fileNo });
+                        } else if (ref && target) {
+                            if (ref.proposal !== target.proposal) {
+                                // Create Word Diff
+                                const diff = Diff.diffWords(ref.proposal, target.proposal);
+                                const newValDisplay = diff.map((part, index) => {
+                                    if(part.added) return <span key={index} className="word-add">{part.value}</span>;
+                                    if(part.removed) return <span key={index} className="word-del">{part.value}</span>;
+                                    return <span key={index}>{part.value}</span>;
+                                });
+
+                                diffResults.push({ no, status: 'changed', proposal: newValDisplay, oldVal: ref.proposal, newVal: target.proposal, district: detectDistrict(`${target.proposal} ${target.proposer}`), category: deriveSubject(target.proposal), proposer: target.proposer, fileNo: target.fileNo });
+                            }
+                        }
+                    });
+
+                    setDiffItems(diffResults);
+                    if(diffResults.length === 0) showToast("Fark bulunamadı.");
+                    else showToast(`${diffResults.length} değişiklik bulundu.`);
+
+                } catch (e) {
+                    console.error(e);
+                    showToast("Karşılaştırma hatası: " + e.message, 'error');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+
+            // PDF Parsing (Standard)
+            const processFile = async (files) => {
+                setLoading(true); setItems([]);
+                try {
+                    let allPagesText = [];
+                    for (let i = 0; i < files.length; i++) {
+                        const buffer = await files[i].arrayBuffer();
+                        const pdf = await pdfjsLib.getDocument(buffer).promise;
+                        for(let p=1; p<=pdf.numPages; p++) {
+                            const page = await pdf.getPage(p);
+                            const content = await page.getTextContent();
+                            const sortedItems = content.items.sort((a, b) => b.transform[5] - a.transform[5]);
+                            let pageText = "";
+                            for (let item of sortedItems) pageText += item.str + " ";
+                            allPagesText.push(pageText);
+                        }
+                    }
+                    parseText(allPagesText.join("\n"));
+                } catch(e) { showToast("PDF okunurken hata oluştu", 'error'); setLoading(false); }
+            };
+
+            const parseText = (text) => {
+                const headerText = text.substring(0, 3000);
+                const dateMatch = headerText.match(/(\d{1,2})\s+(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+(\d{4})/i) || headerText.match(/(\d{1,2}[\/\.]\d{1,2}[\/\.]\d{4})/);
+                setMeetingDate(dateMatch ? dateMatch[0] : "-");
+                
+                const itemStartRegex = /(?:^|\s)(\d+)\.\s+/g;
+                let match;
+                let rawItems = [];
+                while ((match = itemStartRegex.exec(text)) !== null) {
+                    const num = parseInt(match[1]);
+                    if (num > 2000) continue; 
+                    rawItems.push({ num: num, index: match.index });
+                }
+                
+                const parsedItems = [];
+                let expectedNum = 1;
+                for (let i = 0; i < rawItems.length; i++) {
+                    const current = rawItems[i];
+                    if (current.num < expectedNum && current.num !== 1) continue; 
+                    if (current.num > expectedNum + 5) continue; 
+                    const next = rawItems[i+1];
+                    let rawContent = next ? text.substring(current.index, next.index) : text.substring(current.index);
+                    
+                    rawContent = rawContent.replace(/Sayfa\s*\d+/gi, "").replace(/--- PAGE \d+ ---/gi, "").replace(/^\d+[\.\-\)]\s*/, "").trim();
+                                           
+                    if (rawContent.length < 10) continue; 
+                    parsedItems.push(processItem(rawContent, current.num, dateMatch ? dateMatch[0] : "-"));
+                    expectedNum = current.num + 1;
+                }
+                if (parsedItems.length > 0) { setItems(parsedItems); showToast(`${parsedItems.length} madde analiz edildi.`); } 
+                else { showToast("Gündem maddesi bulunamadı", 'error'); }
+                setLoading(false);
+            };
+
+            const processItem = (text, num, dateVal) => {
+                const fileMatch = text.match(/\(\s*(\d{4})\s*\/\s*(\d+)\s*\)/);
+                const fileNo = fileMatch ? `${fileMatch[1]}/${fileMatch[2]}` : "";
+                let cleanText = fileMatch ? text.replace(fileMatch[0], "") : text;
+                cleanText = cleanText.replace(/^\d+[\.\-\)]\s*/, "").trim();
+
+                let proposal = cleanText;
+                let proposer = "";
+                const split = cleanText.split(/teklifi\.?/i);
+                if (split.length > 1) {
+                    const lastPart = split[split.length - 2]; 
+                    const lastDotIndex = lastPart.lastIndexOf('.');
+                    if (lastDotIndex !== -1 && lastPart.length - lastDotIndex < 60) {
+                        proposer = lastPart.substring(lastDotIndex + 1).trim();
+                        proposal = [...split.slice(0, split.length - 2), lastPart.substring(0, lastDotIndex)].join('teklifi').trim();
+                    } else {
+                         const mMatch = lastPart.match(/([^\.]+(?:Müdürlüğü|Başkanlığı|Genel Müdürlüğü|A\.Ş\.?))\s*$/);
+                         if (mMatch) { proposer = mMatch[1].trim(); proposal = lastPart.replace(mMatch[0], "").trim(); } 
+                         else { proposer = "Belirtilmemiş"; proposal = cleanText; }
+                    }
+                } else { proposer = "Belirtilmemiş"; }
+
+                if (proposal.endsWith('.')) proposal = proposal.slice(0, -1);
+                const category = deriveSubject(proposal);
+
+                return { no: num.toString(), fileNo, sessionNo: "1", date: dateVal, district: detectDistrict(`${proposal} ${proposer}`), category, proposal, proposer, description: "" };
+            };
+
+            const updateItem = (idx, field, val) => {
+                const newItems = [...items];
+                const item = filteredItems[idx];
+                const realIdx = items.indexOf(item);
+                if (realIdx > -1) {
+                    newItems[realIdx][field] = val;
+                    if(field === 'proposal') {
+                         newItems[realIdx].category = deriveSubject(val);
+                         newItems[realIdx].district = detectDistrict(`${val} ${newItems[realIdx].proposer}`);
+                    }
+                    setItems(newItems);
+                }
+            };
+
+            const downloadExcel = () => {
+                const data = items.map(i => ({ "Sıra No": i.no, "Sayı": i.fileNo, "İlçe": i.district, "İşlem Türü": i.category, "Konu": i.proposal, "Açıklama": i.description }));
+                const ws = XLSX.utils.json_to_sheet(data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Analiz");
+                XLSX.writeFile(wb, "IBB_Gundem_Analiz.xlsx");
+            };
+            
+             const downloadWord = () => {
+                try {
+                    const tableRows = [
+                        new docx.TableRow({ children: ["No", "Sayı", "Konu", "İlçe", "Kat.", "Kurum", "Not"].map(t => new docx.TableCell({ children:[new docx.Paragraph({text:t, bold:true})], shading:{fill:"EEEEEE"} })) }),
+                        ...items.map(i => new docx.TableRow({ children: [i.no, i.fileNo, i.proposal, i.district, i.category, i.proposer, i.description].map(t => new docx.TableCell({ children:[new docx.Paragraph(t||"")] })) }))
+                    ];
+                    const doc = new docx.Document({ sections:[{ children:[new docx.Paragraph({text:`İBB Meclis Gündemi (${meetingDate})`, heading: docx.HeadingLevel.HEADING_1}), new docx.Table({ rows:tableRows, width:{size:100, type:docx.WidthType.PERCENTAGE} })] }] });
+                    docx.Packer.toBlob(doc).then(b => saveAs(b, "Gundem.docx"));
+                } catch(e) { showToast("Word hatası", 'error'); }
+            };
+
+            return (
+                <div className={`flex flex-col h-screen bg-gray-50 overflow-hidden ${fontFamily} font-container`}>
+                     {showLanding && (
+                        <div className={`landing-page ${!showLanding ? 'fade-out' : ''}`} onClick={() => setShowLanding(false)}>
+                            <div className="landing-overlay"></div>
+                            <div className="landing-content">
+                                <h1 className="landing-title">İBB MECLİS GÜNDEMİ ANALİZ SİSTEMİ</h1>
+                                <p className="landing-subtitle">Hızlı, Güvenilir ve Akıllı Meclis Takibi</p>
+                                <button className="landing-btn">Giriş Yap</button>
+                            </div>
+                        </div>
+                    )}
+                    {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+                    <FloatingEditor />
+                    
+                    <div className="h-16 flex items-center justify-between px-6 shadow-lg z-50 shrink-0 no-print" style={{ background: `linear-gradient(to right, ${currentTheme.from}, ${currentTheme.to})` }}>
+                         <div className="flex items-center gap-3">
+                            <button onClick={() => setIsLeftSidebarOpen(!isLeftSidebarOpen)} className="text-white hover:bg-white/10 p-2 rounded-lg transition"><i data-lucide="menu"></i></button>
+                            <button onClick={() => setShowLanding(true)} className="text-white hover:bg-white/10 p-2 rounded-lg transition"><i data-lucide="home"></i></button>
+                            <h1 className="text-white font-bold text-lg tracking-wide">İBB ANALİZ</h1>
+                         </div>
+                         <div className="flex gap-2 relative">
+                             {/* MULTI FILE INPUT */}
+                             <input type="file" ref={fileInputRef} className="hidden" accept=".pdf" multiple onChange={e => processFile(e.target.files)} />
+                             
+                             <button onClick={() => setIsDiffMode(!isDiffMode)} className={`header-btn ${isDiffMode ? 'bg-orange-500/50' : ''}`}><i data-lucide="git-compare" className="w-5 h-5 mb-1"></i> Karşılaştır</button>
+
+                             <button id="view-menu-btn" onClick={() => setIsViewMenuOpen(!isViewMenuOpen)} className="header-btn"><i data-lucide="eye" className="w-5 h-5 mb-1"></i> Görünüm</button>
+                             {isViewMenuOpen && (
+                                <div ref={viewMenuRef} className="view-menu-dropdown">
+                                    <h4 className="dropdown-header">Tema Rengi</h4>
+                                    <div className="grid grid-cols-4 gap-2 mb-3 px-2 py-1">
+                                        {Object.entries(THEMES).map(([key, t]) => (
+                                            <button key={key} onClick={() => setTheme(key)} className={`w-8 h-8 rounded-md border-2 ${theme===key ? 'border-gray-600 scale-110' : 'border-transparent'}`} style={{background: t.from}} title={t.name}></button>
+                                        ))}
+                                    </div>
+                                    <h4 className="dropdown-header">Yazı Tipi</h4>
+                                    <div className="flex flex-col gap-1 mb-3 px-2 h-32 overflow-y-auto custom-scrollbar">
+                                        {FONT_OPTIONS.map(f => (
+                                            <button key={f.class} onClick={() => setFontFamily(f.class)} className={`text-left px-2 py-1 text-xs rounded hover:bg-gray-50 ${f.class} ${fontFamily===f.class ? 'bg-indigo-50 border-indigo-500 text-indigo-700' : ''}`}>{f.name}</button>
+                                        ))}
+                                    </div>
+                                    <h4 className="dropdown-header">Yazı Boyutu</h4>
+                                    <div className="flex gap-1 mb-3 px-2">
+                                        {['text-xs', 'text-sm', 'text-base'].map((s, i) => (
+                                            <button key={s} onClick={() => setFontSize(s)} className={`flex-1 py-1 text-[10px] border rounded ${fontSize===s ? 'bg-indigo-50 border-indigo-500 text-indigo-700' : 'hover:bg-gray-50'}`}>{['Küçük', 'Orta', 'Büyük'][i]}</button>
+                                        ))}
+                                    </div>
+                                    <h4 className="dropdown-header">Tablo Stili</h4>
+                                    <div className="flex flex-col gap-1 px-2">
+                                        <button onClick={() => setTableStyle('classic')} className={`text-left px-2 py-1 text-xs rounded hover:bg-gray-50 ${tableStyle==='classic' && 'font-bold text-indigo-600'}`}>Klasik (Çizgili)</button>
+                                        <button onClick={() => setTableStyle('modern')} className={`text-left px-2 py-1 text-xs rounded hover:bg-gray-50 ${tableStyle==='modern' && 'font-bold text-indigo-600'}`}>Modern (Sade)</button>
+                                        <button onClick={() => setTableStyle('zebra')} className={`text-left px-2 py-1 text-xs rounded hover:bg-gray-50 ${tableStyle==='zebra' && 'font-bold text-indigo-600'}`}>Zebra (Renkli)</button>
+                                    </div>
+                                </div>
+                             )}
+
+                             <button onClick={() => fileInputRef.current.click()} className="header-btn"><i data-lucide="upload" className="w-5 h-5 mb-1"></i> Yeni PDF</button>
+                             {items.length > 0 && (
+                                <>
+                                    <button onClick={() => setIsFilterMode(!isFilterMode)} className={`header-btn ${isFilterMode ? 'active' : ''}`}><i data-lucide="filter" className="w-5 h-5 mb-1"></i> Filtrele</button>
+                                    <button onClick={handleSaveSession} className="header-btn text-orange-400"><i data-lucide="save" className="w-5 h-5 mb-1"></i> Kaydet</button>
+                                    <button onClick={downloadExcel} className="header-btn text-green-400"><i data-lucide="file-spreadsheet" className="w-5 h-5 mb-1"></i> Excel</button>
+                                    <button onClick={downloadWord} className="header-btn text-blue-400"><i data-lucide="file-text" className="w-5 h-5 mb-1"></i> Word</button>
+                                    <button onClick={() => window.print()} className="header-btn text-gray-300"><i data-lucide="printer" className="w-5 h-5 mb-1"></i> Yazdır</button>
+                                    <button onClick={() => setItems([])} className="header-btn text-red-400"><i data-lucide="trash-2" className="w-5 h-5 mb-1"></i> Temizle</button>
+                                    <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="header-btn"><i data-lucide="panel-right" className="w-5 h-5 mb-1"></i> Özet</button>
+                                </>
+                             )}
+                         </div>
+                    </div>
+
+                    <div className="flex-1 flex overflow-hidden relative">
+                        {isLeftSidebarOpen && (
+                            <div className="w-64 bg-white border-r border-gray-200 flex flex-col shrink-0 transition-all duration-300 shadow-xl z-30 no-print p-4">
+                                <h2 className="font-bold text-gray-800 mb-4 text-lg">Hızlı Ayarlar</h2>
+                                <div className="space-y-4">
+                                    <div className="p-3 bg-gray-50 rounded-lg">
+                                        <span className="text-[10px] font-bold text-gray-400 uppercase">Gündem Tarihi</span>
+                                        <div className="text-sm font-semibold">{meetingDate}</div>
+                                    </div>
+                                    <div className="p-3 bg-gray-50 rounded-lg">
+                                        <span className="text-[10px] font-bold text-gray-400 uppercase">Toplam Madde</span>
+                                        <div className="text-sm font-semibold">{items.length}</div>
+                                    </div>
+                                    
+                                    {/* SAVED SESSIONS */}
+                                    <div>
+                                        <h3 className="text-xs font-bold text-gray-500 uppercase mb-2">Kaydedilenler</h3>
+                                        {savedSessions.length === 0 ? <div className="text-xs text-gray-400">Kayıt yok.</div> : (
+                                            <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar">
+                                                {savedSessions.map(s => (
+                                                    <div key={s.id} className="text-xs bg-gray-50 p-2 rounded hover:bg-gray-100 flex justify-between items-center group">
+                                                        <span className="truncate w-24" title={s.name}>{s.name}</span>
+                                                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                            <button onClick={() => handleLoadSession(s.id)} className="text-blue-600 hover:bg-blue-100 p-1 rounded"><i data-lucide="download" className="w-3 h-3"></i></button>
+                                                            <button onClick={() => handleShareSession(s.id)} className="text-gray-600 hover:bg-gray-200 p-1 rounded"><i data-lucide="share-2" className="w-3 h-3"></i></button>
+                                                            <button onClick={() => handleDeleteSession(s.id)} className="text-red-600 hover:bg-red-100 p-1 rounded"><i data-lucide="trash" className="w-3 h-3"></i></button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                    
+                                    <button onClick={() => setIsLeftSidebarOpen(false)} className="w-full py-2 bg-gray-800 text-white rounded-lg text-sm font-bold shadow-md hover:bg-gray-700 transition">Kapat</button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* DIFF MODE UI */}
+                        {isDiffMode && (
+                            <div className="absolute inset-0 bg-white z-40 p-6 flex flex-col items-center justify-start overflow-auto">
+                                <div className="w-full max-w-6xl glass-panel p-8">
+                                    <div className="flex justify-between items-center mb-6">
+                                        <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2"><i data-lucide="git-compare" className="text-indigo-600"></i> Karşılaştırma Analizi</h2>
+                                        <button onClick={() => setIsDiffMode(false)} className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300 font-medium">Kapat</button>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-2 gap-6 mb-8">
+                                        {/* FILE INPUTS */}
+                                        <div className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition ${diffFiles.ref ? 'border-green-400 bg-green-50' : 'border-gray-300 hover:bg-gray-50'}`} onClick={() => fileInputRefRef.current.click()}>
+                                            <input type="file" ref={fileInputRefRef} className="hidden" onChange={(e) => handleDiffFileSelect('ref', e.target.files[0])} accept=".pdf" />
+                                            <div className="font-bold text-lg mb-1">{diffFiles.ref ? "1. Dosya Yüklendi" : "Eski Gündem Seç"}</div>
+                                            <div className="text-sm text-gray-500">{diffFiles.ref ? diffFiles.ref.name : "(Referans Dosya)"}</div>
+                                        </div>
+                                        <div className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition ${diffFiles.target ? 'border-blue-400 bg-blue-50' : 'border-gray-300 hover:bg-blue-50'}`} onClick={() => fileInputRefTarget.current.click()}>
+                                            <input type="file" ref={fileInputRefTarget} className="hidden" onChange={(e) => handleDiffFileSelect('target', e.target.files[0])} accept=".pdf" />
+                                            <div className="font-bold text-lg mb-1">{diffFiles.target ? "2. Dosya Yüklendi" : "Yeni Gündem Seç"}</div>
+                                            <div className="text-sm text-gray-500">{diffFiles.target ? diffFiles.target.name : "(Hedef Dosya)"}</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="text-center mb-8">
+                                        <button onClick={runComparison} className="px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl shadow-lg hover:bg-indigo-700 transition transform hover:scale-105 flex items-center gap-2 mx-auto">
+                                            <i data-lucide="zap" className="w-5 h-5"></i> ANALİZİ BAŞLAT
+                                        </button>
+                                    </div>
+
+                                    {diffStats && (
+                                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+                                            <div className="bg-gray-100 px-6 py-3 border-b border-gray-200 font-bold text-gray-700 flex items-center gap-2"><i data-lucide="bar-chart-2" className="w-4 h-4"></i> Özet Karşılaştırma</div>
+                                            <div className="grid grid-cols-3 gap-0 divide-x divide-gray-200 text-center py-4">
+                                                <div className="p-4">
+                                                    <div className="text-xs font-bold text-gray-400 uppercase mb-1">Kriter</div>
+                                                    <div className="font-semibold text-gray-700">Toplam Madde</div>
+                                                </div>
+                                                <div className="p-4 bg-gray-50">
+                                                    <div className="text-xs font-bold text-gray-400 uppercase mb-1 truncate" title={diffStats.ref.name}>{diffStats.ref.name}</div>
+                                                    <div className="text-2xl font-bold text-gray-800">{diffStats.ref.count}</div>
+                                                </div>
+                                                <div className="p-4 bg-blue-50/30">
+                                                    <div className="text-xs font-bold text-blue-400 uppercase mb-1 truncate" title={diffStats.target.name}>{diffStats.target.name}</div>
+                                                    <div className="text-2xl font-bold text-blue-800">{diffStats.target.count}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {diffItems.length > 0 && (
+                                        <div className="bg-white rounded-xl shadow border border-gray-200 overflow-hidden mb-12">
+                                            <div className="bg-gray-100 px-6 py-3 border-b border-gray-200 font-bold text-gray-700 flex items-center gap-2"><i data-lucide="list" className="w-4 h-4"></i> Fark Analiz Tablosu</div>
+                                            <div className="overflow-x-auto">
+                                                <table className={`dynamic-table ${tableStyle === 'classic' ? 'style-classic' : tableStyle === 'modern' ? 'style-modern' : 'style-zebra'} ${fontSize}`}>
+                                                    <thead className="sticky top-0 z-30 shadow-md">
+                                                        <tr>
+                                                            {['no', 'fileNo', 'district', 'category', 'proposal', 'proposer'].map((key, i) => (
+                                                                <th key={key} style={{ width: colWidths[key], backgroundColor: currentTheme.thBg, color: currentTheme.thText, borderBottomColor: currentTheme.border }} className="relative group p-3">
+                                                                    <span>{['Sıra', 'Sayı', 'İlçe', 'Kategori', 'Gündem', 'Kurum'][i]}</span>
+                                                                </th>
+                                                            ))}
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {diffItems.map((item, idx) => (
+                                                            <tr key={idx} className={`hover:bg-gray-50/50 transition-colors ${item.status === 'added' ? 'bg-green-50/40' : item.status === 'removed' ? 'bg-red-50/40' : 'bg-yellow-50/40'}`}>
+                                                                <td className="text-center font-bold border-l border-gray-100"><div className="cell-content text-center font-bold">{item.no}</div></td>
+                                                                <td className="font-mono text-[10px] text-indigo-700 font-semibold"><div className="cell-content">{item.fileNo}</div></td>
+                                                                <td className="font-semibold text-orange-700 text-xs"><div className="cell-content">{item.district}</div></td>
+                                                                <td className="font-bold text-blue-900 bg-blue-50/10"><div className="cell-content">{item.category}</div></td>
+                                                                <td>
+                                                                    <div className="cell-content">
+                                                                        {item.status === 'changed' ? item.proposal : (item.status === 'removed' ? <del>{item.oldVal}</del> : item.newVal)}
+                                                                    </div>
+                                                                    <div className="text-[9px] font-bold uppercase mt-1 tracking-wide" style={{ color: item.status === 'added' ? 'green' : item.status === 'removed' ? 'red' : '#b45309' }}>
+                                                                        {item.status === 'added' ? 'YENİ EKLENDİ' : item.status === 'removed' ? 'SİLİNDİ' : 'DEĞİŞTİRİLDİ'}
+                                                                    </div>
+                                                                </td>
+                                                                <td><div className="cell-content text-slate-500 font-medium">{item.proposer}</div></td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {!items.length && !loading && !isDiffMode && (
+                            <div className="flex-1 flex items-center justify-center cursor-pointer" onClick={() => fileInputRef.current.click()}>
+                                <div className="text-center p-10 border-4 border-dashed border-gray-200 rounded-2xl hover:bg-white transition-colors">
+                                    <i data-lucide="file-up" className="w-16 h-16 text-gray-300 mx-auto mb-4"></i>
+                                    <div className="text-xl font-bold text-gray-500">Analiz İçin PDF Sürükleyin</div>
+                                    <div className="text-sm text-gray-400 mt-2">Çoklu dosya seçimi desteklenir</div>
+                                </div>
+                            </div>
+                        )}
+
+                        {items.length > 0 && !isDiffMode && (
+                            <>
+                                <div className="flex-1 flex flex-col min-w-0 bg-white border-r border-gray-300">
+                                    <div className="p-2 border-b flex justify-between items-center gap-2 no-print bg-gray-50">
+                                        <div className="text-xs text-gray-500 font-medium tracking-tight uppercase">Analiz Sonucu: <b>{filteredItems.length}</b> madde</div>
+                                        <button onClick={() => setTableExpanded(!tableExpanded)} className="p-1.5 border rounded bg-white hover:bg-gray-100" title="Tam Ekran"><i data-lucide={tableExpanded ? "minimize-2" : "maximize-2"} className="w-4 h-4"></i></button>
+                                    </div>
+                                    
+                                    <div className={`flex-1 overflow-auto custom-scrollbar ${tableExpanded ? 'is-fullscreen' : ''}`}>
+                                        <div className={tableExpanded ? 'card-content' : ''}>
+                                            <table className={`dynamic-table ${tableStyle === 'classic' ? 'style-classic' : tableStyle === 'modern' ? 'style-modern' : 'style-zebra'} ${fontSize}`}>
+                                                <thead className="sticky top-0 z-30 shadow-md">
+                                                    <tr>
+                                                        {['no', 'fileNo', 'sessionNo', 'date', 'district', 'category', 'proposal', 'proposer', 'description'].map((key, i) => (
+                                                            <th key={key} style={{ width: colWidths[key], backgroundColor: currentTheme.thBg, color: currentTheme.thText, borderBottomColor: currentTheme.border }} className="relative group p-3">
+                                                                <div className="flex items-center justify-between">
+                                                                    <span>{['Sıra', 'Sayı', 'Birleşim', 'Tarih', 'İlçe', 'İşlem Türü', 'Gündem Maddesi (İşlem)', 'Birim', 'Açıklama'][i]}</span>
+                                                                    {isFilterMode && (
+                                                                        <button onClick={(e) => { e.stopPropagation(); toggleFilterMenu(key); }} className={`p-1 rounded hover:bg-white/50 transition-colors`}>
+                                                                            <i data-lucide="filter" className="w-3 h-3"></i>
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                                
+                                                                {filterMenu && filterMenu.colKey === key && (
+                                                                    <div ref={filterMenuRef} className="filter-menu" onMouseDown={e => e.stopPropagation()}>
+                                                                        <div className="p-2 border-b text-xs font-bold flex justify-between items-center">
+                                                                            <span>Filtrele</span>
+                                                                            <button onClick={() => setFilterMenu(null)}><i data-lucide="x" className="w-3 h-3"></i></button>
+                                                                        </div>
+                                                                        <div className="max-h-48 overflow-y-auto p-2 space-y-1">
+                                                                            <label className="flex items-center gap-2 text-xs cursor-pointer hover:bg-gray-50 p-1 rounded">
+                                                                                <input type="checkbox" checked={!activeFilters[key]} onChange={() => clearColumnFilter(key)} />
+                                                                                <span className="font-semibold text-blue-600">Tümü</span>
+                                                                            </label>
+                                                                            {getUniqueValues(key).map((val, idx) => (
+                                                                                <label key={idx} className="flex items-center gap-2 text-xs cursor-pointer hover:bg-gray-50 p-1 rounded">
+                                                                                    <input type="checkbox" checked={activeFilters[key]?.includes(val)} onChange={() => toggleFilterValue(key, val)} />
+                                                                                    <span className="truncate">{val || "(Boş)"}</span>
+                                                                                </label>
+                                                                            ))}
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                                <div className="resizer" onMouseDown={(e) => handleResizeStart(e, key)}></div>
+                                                            </th>
+                                                        ))}
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {filteredItems.map((item, idx) => (
+                                                        <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
+                                                            <td className="text-center font-bold border-l border-gray-100"><div className="cell-content text-center font-bold">{item.no}</div></td>
+                                                            <td className="font-mono text-[10px] text-indigo-700 font-semibold"><div className="cell-content">{item.fileNo}</div></td>
+                                                            <td className="text-center"><div className="cell-content text-center">{item.sessionNo}</div></td>
+                                                            <td className="text-[10px] text-gray-500"><div className="cell-content">{item.date}</div></td>
+                                                            <td className="font-semibold text-orange-700 text-xs"><div className="cell-content">{item.district}</div></td>
+                                                            <td className="font-bold text-blue-900 bg-blue-50/10"><div className="cell-content">{item.category}</div></td>
+                                                            <td>
+                                                                <div className="cell-content" contentEditable suppressContentEditableWarning onBlur={e => updateItem(idx, 'proposal', e.target.innerText)}>{item.proposal}</div>
+                                                                <SmartMapButton item={item} showToast={showToast} />
+                                                                <RowActions item={item} onUpdate={(f, v) => updateItem(idx, f, v)} />
+                                                            </td>
+                                                            <td><div className="cell-content text-slate-500 font-medium">{item.proposer}</div></td>
+                                                            <td><div className="cell-content text-gray-400 italic text-[10px]" contentEditable suppressContentEditableWarning onBlur={e => updateItem(idx, 'description', e.target.innerText)}>{item.description}</div></td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {tableExpanded && <button onClick={() => setTableExpanded(false)} className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-xl z-50 border"><i data-lucide="minimize-2" className="w-6 h-6"></i></button>}
+                                    </div>
+                                </div>
+
+                                {isSidebarOpen && (
+                                    <div className={`w-72 bg-gray-50 border-l border-gray-300 flex flex-col shrink-0 transition-all duration-300 overflow-hidden no-print ${sidebarExpanded ? 'is-fullscreen' : ''}`}>
+                                        <div className="p-4 border-b border-gray-200 bg-white flex justify-between items-center">
+                                            <h2 className="font-bold text-gray-800">İdari Özet</h2>
+                                            <div className="flex gap-2">
+                                                <button onClick={() => setSidebarExpanded(!sidebarExpanded)} className="text-gray-500 hover:text-gray-800 p-1 rounded-md border transition-colors"><i data-lucide={sidebarExpanded ? "minimize-2" : "maximize-2"} className="w-4 h-4"></i></button>
+                                                <button onClick={() => setIsSidebarOpen(false)} className="md:hidden"><i data-lucide="x" className="w-5 h-5"></i></button>
+                                            </div>
+                                        </div>
+                                        <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
+                                            <DashboardSidebar items={filteredItems} isExpanded={sidebarExpanded} showToast={showToast} theme={theme} />
+                                        </div>
+                                        {sidebarExpanded && <button onClick={() => setSidebarExpanded(false)} className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-xl z-50 border"><i data-lucide="minimize-2" className="w-6 h-6"></i></button>}
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
